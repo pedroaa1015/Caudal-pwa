@@ -1,13 +1,13 @@
 /* Caudal SW - By Pedro Felipe ≈ 10_QR_15 */
-const CACHE_VERSION = 'caudal-v1.0.0';
-const STATIC_ASSETS = [
+const CACHE_VERSION = 'caudal-v3';
+const STATIC_SET = [
   './',
   './index.html',
   './styles.css',
   './app.js',
-  './manifest.webmanifest'
+  './manifest.webmanifest',
+  './1798526743354.jpg'
 ];
-
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_VERSION).then((cache) => cache.addAll(STATIC_ASSETS)).then(() => self.skipWaiting())
