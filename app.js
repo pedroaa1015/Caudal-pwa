@@ -72,9 +72,7 @@
         Alimentación: 180, Vivienda: 300, Transporte: 80, Salud: 60,
         Educación: 70, Servicios: 90, Ocio: 60, Deudas: 150
       },
-      investments: [
-        { id: 'inv_1', name: 'ETF S&P 500', assetType: 'ETF', investedUsd: 600, currentUsd: 660, updatedAt: t }
-      ],
+          investments: [],
       goals: [
         { id: 'goal_1', name: 'Fondo de emergencia', targetUsd: 1500, savedUsd: 520, updatedAt: t }
       ],
@@ -191,10 +189,11 @@
   function getTotals() {
     const rateUsd = Number(state.rates.BCV_USD) || 1;
     let totalUsd = 0;
-    for (const acc of state.accounts) {
-      const bal = Number(acc.balance) || 0;
-      totalUsd += acc.currency === 'BS' ? (bal / rateUsd) : bal;
-    }
+      for (const acc of state.accounts) {
+    const bal = Number(acc.balance) || 0;
+    const rate = Number(state.rates?.[acc.rateSource]) || rateUsd;
+    totalUsd += computeUsdBase(bal, acc.currency, rate);
+      }
     const totalBs = totalUsd * rateUsd;
 
     const projectedDebtsUsd = state.transactions
@@ -221,7 +220,6 @@
     if (activeTab === 'home') renderHome(container);
     else if (activeTab === 'accounts') renderAccounts(container);
     else if (activeTab === 'balance') renderBalance(container);
-    else if (activeTab === 'investments') renderInvestments(container);
     else if (activeTab === 'goals') renderGoals(container);
     else if (activeTab === 'settings') renderSettings(container);
   }
@@ -234,22 +232,43 @@
       : `<div class="kpi-box"><div class="kpi-label">Patrimonio Total (Bs)</div><div class="kpi-value">${formatMoney(totalBs, 'BS')}</div><div class="kpi-sub">Equivalente multimoneda</div></div>`
     ).join('');
 
-    const slides = state.accounts.map((a) => `
-      <div class="wallet-slide">
-        <span class="wallet-currency">${a.currency} · ${a.source}</span>
-        <strong>${escapeHtml(a.name)}</strong>
-        <div class="wallet-balance">${formatMoney(a.balance, a.currency)}</div>
-      </div>
-    `).join('');
+  const rateUsd = Number(state.rates.BCV_USD) || 1;
+  const detectVariant = (a) => {
+    const raw = `${a.id || ''} ${a.name || ''} ${a.source || ''}`.toLowerCase();
+    if (raw.includes('binance')) return 'binance';
+    if (raw.includes('zinli')) return 'zinli';
+    if (raw.includes('bdv') || raw.includes('venezuela')) return 'bdv';
+    return 'efectivo';
+  };
+  const creditCardsHtml = [
+    `
+      <article class="credit-card credit-card--total">
+        <span>PATRIMONIO TOTAL</span>
+        <strong>${formatMoney(totalUsd, 'USD')}</strong>
+        <small>${formatMoney(totalBs, 'BS')}</small>
+      </article>
+    `,
+    ...state.accounts.map((a) => {
+      const rate = Number(state.rates?.[a.rateSource]) || rateUsd;
+      const usdVal = computeUsdBase(a.balance, a.currency, rate);
+      return `
+        <article class="credit-card credit-card--${detectVariant(a)}">
+          <span>${escapeHtml(a.name)} · ${escapeHtml(a.currency)}</span>
+          <strong>${formatMoney(usdVal, 'USD')}</strong>
+          <small>${formatMoney(a.balance, a.currency)}</small>
+        </article>
+      `;
+    })
+  ].join('');    
 
     container.innerHTML = `
       <div class="kpi-grid">${kpiCards}</div>
       <div class="card">
         <div class="card-header">
           <h2 class="card-title">Billeteras y Cuentas</h2>
-          <button class="btn btn-sm btn-primary" data-open-tx>+ Operación</button>
+          <button class="btn btn-sm btn-primary btn-registrar" data-open-tx>+ Operación</button> 
         </div>
-        <div class="carousel">${slides}</div>
+                <div class="cards-grid">${creditCardsHtml}</div>
       </div>
       <div class="kpi-grid">
         <div class="card">
@@ -320,7 +339,33 @@
       });
     });
   }
+function drawBalanceProgressChart(months) {
+  const canvas = document.getElementById('balance-progress-chart');
+  if (!canvas || !Array.isArray(months) || !months.length) return;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
 
+  const maxVal = Math.max(...months.map((m) => Math.max(Math.abs(m.inc || 0), Math.abs(m.exp || 0))), 1);
+  const baseY = canvas.height - 32;
+  const stepX = (canvas.width - 40) / months.length;
+  const barW = Math.max(6, stepX * 0.32);
+
+  months.forEach((m, i) => {
+    const x = 20 + i * stepX;
+    const incH = ((m.inc || 0) / maxVal) * (canvas.height - 64);
+    const expH = ((m.exp || 0) / maxVal) * (canvas.height - 64);
+
+    ctx.fillStyle = '#10b981';
+    ctx.fillRect(x, baseY - incH, barW, incH);
+
+    ctx.fillStyle = '#ef4444';
+    ctx.fillRect(x + barW + 2, baseY - expH, barW, expH);
+
+    ctx.fillStyle = '#94a3b8';
+    ctx.font = '11px sans-serif';
+    ctx.fillText(String(m.label || '').slice(0, 2), x, canvas.height - 12);
+  });
+}
   function renderBalance(container) {
     const year = Number(state.selectedYear) || new Date().getFullYear();
     const monthPrefix = `${year}-`;
@@ -393,6 +438,10 @@
           <div class="kpi-box"><div class="kpi-label">Neto Anual</div><div class="kpi-value">${formatMoney(annualNet)}</div></div>
         </div>
       </div>
+    <div class="card balance-chart-card">
+      <h3 class="card-title" style="margin-bottom:10px;">Progreso Mensual (USD)</h3>
+      <canvas id="balance-progress-chart" width="600" height="220" style="width:100%;display:block;"></canvas>
+    </div>
 
       <div class="card">
         <h3 class="card-title" style="margin-bottom:10px">Resumen Mes a Mes (${year})</h3>
@@ -415,7 +464,7 @@
         </div>
       </div>
     `;
-
+  drawBalanceProgressChart(months);
     document.getElementById('year-select').addEventListener('change', async (e) => {
       state.selectedYear = Number(e.target.value);
       await persistState(state);
@@ -449,42 +498,6 @@
       });
     });
   }
-
-  function renderInvestments(container) {
-    const rows = state.investments.map((i) => {
-      const pnl = (Number(i.currentUsd) || 0) - (Number(i.investedUsd) || 0);
-      return `<tr><td><strong>${escapeHtml(i.name)}</strong></td><td>${i.assetType}</td><td>${formatMoney(i.investedUsd)}</td><td>${formatMoney(i.currentUsd)}</td><td style="color:${pnl >= 0 ? '#34d399' : '#f87171'}">${formatMoney(pnl)}</td></tr>`;
-    }).join('');
-    container.innerHTML = `
-      <div class="card">
-        <div class="card-header"><h2 class="card-title">Inversiones</h2></div>
-        <form id="inv-form" class="form-grid" style="margin-bottom:14px">
-          <div class="field"><label>Activo</label><input name="name" required placeholder="Ej. BTC / Bono"></div>
-          <div class="field"><label>Tipo</label><input name="assetType" value="ETF" required></div>
-          <div class="field"><label>Invertido (USD)</label><input type="number" step="0.01" name="investedUsd" required></div>
-          <div class="field"><label>Valor actual (USD)</label><input type="number" step="0.01" name="currentUsd" required></div>
-          <div class="field" style="justify-content:flex-end"><button class="btn btn-primary" type="submit">Guardar</button></div>
-        </form>
-        <div class="table-wrap"><table><thead><tr><th>Activo</th><th>Tipo</th><th>Invertido</th><th>Actual</th><th>P&L</th></tr></thead><tbody>${rows}</tbody></table></div>
-      </div>
-    `;
-    document.getElementById('inv-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const fd = new FormData(e.target);
-      state.investments.push({
-        id: 'inv_' + uid(),
-        name: String(fd.get('name')).trim(),
-        assetType: String(fd.get('assetType')).trim(),
-        investedUsd: Number(fd.get('investedUsd')) || 0,
-        currentUsd: Number(fd.get('currentUsd')) || 0,
-        updatedAt: nowIso()
-      });
-      await persistState(state);
-      toast('Inversión guardada');
-      render();
-    });
-  }
-
   function renderGoals(container) {
     const items = state.goals.map((g) => {
       const pct = g.targetUsd > 0 ? Math.min(100, (g.savedUsd / g.targetUsd) * 100) : 0;
@@ -897,11 +910,14 @@
       state = createCleanState();
       bindEvents();
       render();
-    } finally {
+      } finally {
+    const splash = document.getElementById('caudal-splash');
+    if (splash) {
       setTimeout(() => {
-        const splash = document.getElementById('splash-screen');
-        if (splash) splash.classList.add('hidden');
-      }, 650);
+        splash.classList.add('caudal-splash--hide');
+        setTimeout(() => splash.remove(), 500);
+      }, 2000);
+    }
     }
   }
 
