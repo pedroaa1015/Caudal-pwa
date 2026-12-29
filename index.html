@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Caudal — Finanzas Personales</title>
+  <meta name="description" content="PWA multimoneda offline-first con tasa congelada y sincronización.">
+  <meta name="theme-color" content="#0b1120">
+  <link rel="manifest" href="./manifest.webmanifest">
+
+  <!-- iOS / Safari PWA meta tags (limitaciones: no bloquea reenvíos ni capturas; caché sujeta a políticas de Safari) -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Caudal">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <!-- Splash Screen -->
+  <div id="splash-screen" role="dialog" aria-label="Cargando Caudal">
+    <div></div>
+    <div class="splash-center">
+      <svg width="88" height="88" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="caudalGrad" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#8b5cf6"/>
+            <stop offset="100%" stop-color="#10b981"/>
+          </linearGradient>
+        </defs>
+        <rect x="6" y="6" width="108" height="108" rx="30" fill="#111827" stroke="url(#caudalGrad)" stroke-width="3"/>
+        <path d="M76 34a28 28 0 1 0 0 52" stroke="url(#caudalGrad)" stroke-width="11" stroke-linecap="round"/>
+        <circle cx="78" cy="60" r="7" fill="#10b981"/>
+      </svg>
+      <div class="splash-title">Caudal</div>
+      <div class="splash-sub">FINANZAS PERSONALES</div>
+    </div>
+    <div class="splash-footer">By P. F. A. B.</div>
+  </div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand-row">
+        <span class="brand-name">Caudal</span>
+        <span class="status-pill"><span id="net-dot" class="dot"></span><span id="net-text">Online</span></span>
+      </div>
+      <div class="topbar-actions">
+        <button id="kpi-swap-btn" class="icon-btn" title="Alternar orden KPI USD/Bs">⇄</button>
+        <button id="theme-toggle" class="icon-btn" title="Cambiar tema">◐</button>
+        <button id="quick-add-btn" class="btn btn-sm btn-primary">+ Registrar</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <div id="update-banner" class="banner" style="display:none">
+        <span>Nueva versión de Caudal disponible.</span>
+        <button id="apply-update-btn" class="btn btn-sm btn-emerald">Actualizar ahora</button>
+      </div>
+      <div id="view-container"></div>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Navegación principal">
+      <button class="nav-btn active" data-tab="home"><span>⌂</span><span>Inicio</span></button>
+      <button class="nav-btn" data-tab="accounts"><span>▤</span><span>Cuentas</span></button>
+      <button class="nav-btn" data-tab="balance" title="Balance Mensual">
+        <span class="nav-emblem">
+          <svg width="24" height="24" viewBox="0 0 120 120" fill="none">
+            <path d="M76 34a28 28 0 1 0 0 52" stroke="#ffffff" stroke-width="14" stroke-linecap="round"/>
+            <circle cx="78" cy="60" r="8" fill="#ffffff"/>
+          </svg>
+        </span>
+        <span>Balance</span>
+      </button>
+      <button class="nav-btn" data-tab="investments"><span>↗</span><span>Inversiones</span></button>
+      <button class="nav-btn" data-tab="goals"><span>◎</span><span>Metas</span></button>
+      <button class="nav-btn" data-tab="settings"><span>⚙</span><span>Ajustes</span></button>
+    </nav>
+  </div>
+
+  <div id="modal-backdrop" class="modal-backdrop">
+    <div id="modal-body" class="modal"></div>
+  </div>
+  <div id="toast" class="toast"></div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
