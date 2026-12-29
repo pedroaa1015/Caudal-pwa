@@ -43,29 +43,6 @@ html, body {
 }
 
 .font-display { font-family: 'Montserrat', 'Inter', sans-serif; }
-
-/* Splash Screen */
-#splash-screen {
-  position: fixed;
-  inset: 0;
-  z-index: 9999;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-between;
-  padding: calc(env(safe-area-inset-top) + 36px) 24px calc(env(safe-area-inset-bottom) + 28px);
-  background: radial-gradient(circle at 50% 35%, rgba(139, 92, 246, 0.22), transparent 55%),
-              radial-gradient(circle at 70% 70%, rgba(16, 185, 129, 0.14), transparent 50%),
-              #0b1120;
-  color: #f8fafc;
-  transition: opacity 0.35s ease, visibility 0.35s ease;
-}
-#splash-screen.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
-.splash-center { display: flex; flex-direction: column; align-items: center; text-align: center; margin: auto 0; }
-.splash-title { font-family: 'Montserrat', sans-serif; font-size: 2.1rem; font-weight: 800; letter-spacing: 0.06em; margin: 18px 0 6px; }
-.splash-sub { font-size: 0.8rem; letter-spacing: 0.28em; text-transform: uppercase; color: #94a3b8; font-weight: 600; }
-.splash-footer { font-size: 0.78rem; color: #64748b; letter-spacing: 0.12em; }
-
 /* App Shell */
 .app-shell {
   min-height: 100dvh;
@@ -235,7 +212,7 @@ th { color: var(--muted); font-size: 0.75rem; text-transform: uppercase; letter-
   border-top: 1px solid var(--border);
   padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   align-items: center;
   gap: 2px;
 }
@@ -277,3 +254,59 @@ th { color: var(--muted); font-size: 0.75rem; text-transform: uppercase; letter-
   padding: 10px 16px; border-radius: 999px; font-size: 0.85rem; opacity: 0; pointer-events: none; transition: opacity 0.25s;
 }
 .toast.show { opacity: 1; }
+/* Splash único a pantalla completa */
+.caudal-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  background: #0b0f14;
+  transition: opacity 0.45s ease, visibility 0.45s ease;
+}
+.caudal-splash img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.caudal-splash--hide {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Evitar que "+ Registrar" se parta en dos líneas */
+.btn-registrar,
+#quick-add-btn {
+  white-space: nowrap;
+}
+
+/* 5 tarjetas estilo crédito (Total + Binance, Zinli, BDV, Efectivo) */
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 14px;
+}
+.credit-card {
+  aspect-ratio: 1.586 / 1;
+  border-radius: 18px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: linear-gradient(145deg, #1a182e 0%, #111322 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.14);
+}
+.credit-card--total    { border-color: #2dd4bf; background: linear-gradient(145deg, #1b1938 0%, #0d2f33 100%); }
+.credit-card--binance  { border-color: #f0b90b; box-shadow: inset 0 0 0 1px rgba(240, 185, 11, 0.18); }
+.credit-card--zinli    { border-color: #7c5cff; box-shadow: inset 0 0 0 1px rgba(124, 92, 255, 0.18); }
+.credit-card--bdv      { border-color: #ef4444; box-shadow: inset 0 0 0 1px rgba(239, 68, 68, 0.18); }
+.credit-card--efectivo { border-color: #10b981; box-shadow: inset 0 0 0 1px rgba(16, 185, 129, 0.18); }
+
+/* Contenedor de gráfico mensual en Balance */
+.balance-chart-card {
+  border-radius: var(--radius);
+  padding: 16px;
+  background: var(--card);
+  border: 1px solid var(--border);
+}
