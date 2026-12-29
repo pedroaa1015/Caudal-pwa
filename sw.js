@@ -7,6 +7,7 @@ const STATIC_SET = [
   './app.js',
   './manifest.webmanifest',
   './1798526743354.jpg'
+  './IMG_20261229_151239.jpg'
 ];
 self.addEventListener('install', (event) => {
   event.waitUntil(
